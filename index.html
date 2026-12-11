@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIVEK.AI | JARVIS NEURAL OS v4.0</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
+        body { background: #020617; color: #38bdf8; overflow-x: hidden; min-height: 100vh; }
+        canvas#neuralBg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; opacity: 0.35; pointer-events: none; }
+        .hud { position: relative; z-index: 1; max-width: 920px; margin: 0 auto; padding: 20px; }
+        .top-bar { display: flex; justify-content: space-between; align-items: center; border: 1px solid #0ea5e9; background: rgba(15, 23, 42, 0.85); padding: 14px 20px; border-radius: 12px; box-shadow: 0 0 20px rgba(14, 165, 233, 0.25); flex-wrap: wrap; gap: 10px; }
+        .top-bar h1 { font-size: 1.3rem; letter-spacing: 2px; color: #38bdf8; text-shadow: 0 0 10px #38bdf8; }
+        .status-pill { background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; color: #10b981; padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; font-weight: bold; }
+        .core-box { text-align: center; margin: 30px 0; }
+        .reactor { width: 150px; height: 150px; margin: 0 auto 18px; border-radius: 50%; border: 4px solid #38bdf8; box-shadow: 0 0 35px #0ea5e9, inset 0 0 25px #0ea5e9; display: flex; align-items: center; justify-content: center; cursor: pointer; position: relative; animation: pulse 2.5s infinite; background: radial-gradient(circle, rgba(56,189,248,0.25) 0%, rgba(2,6,23,0.9) 70%); }
+        .reactor::before { content: ""; position: absolute; width: 122px; height: 122px; border-radius: 50%; border: 2px dashed #10b981; animation: spin 8s linear infinite; }
+        .reactor span { font-weight: bold; font-size: 0.9rem; letter-spacing: 1px; color: #fff; text-shadow: 0 0 8px #38bdf8; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+        @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+        .panel { background: rgba(15, 23, 42, 0.88); border: 1px solid #1e293b; border-left: 3px solid #38bdf8; border-radius: 10px; padding: 16px; }
+        .panel h3 { font-size: 0.9rem; color: #94a3b8; margin-bottom: 8px; }
+        .panel p { font-size: 1.1rem; color: #f8fafc; font-weight: bold; }
+        .terminal { background: rgba(2, 6, 23, 0.92); border: 1px solid #0ea5e9; border-radius: 12px; padding: 16px; }
+        .log { height: 160px; overflow-y: auto; font-size: 0.88rem; line-height: 1.6; color: #cbd5e1; margin-bottom: 12px; padding-right: 6px; }
+        .cmd-row { display: flex; gap: 10px; }
+        input { flex: 1; background: #0f172a; border: 1px solid #334155; color: #38bdf8; padding: 11px; border-radius: 8px; outline: none; font-size: 0.95rem; }
+        button { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; border: none; padding: 11px 18px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        button:hover { opacity: 0.9; }
+        .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .chip { background: #0f172a; border: 1px solid #38bdf8; color: #38bdf8; padding: 5px 10px; border-radius: 6px; font-size: 0.78rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+<canvas id="neuralBg"></canvas>
+
+<div class="hud">
+    <div class="top-bar">
+        <h1>⚡ VIVEK.AI // NEURAL OS</h1>
+        <div class="status-pill" id="liveClock">SYSTEM ONLINE</div>
+    </div>
+
+    <div class="core-box">
+        <div class="reactor" onclick="startVoice()">
+            <span id="coreText">TAP TO SPEAK</span>
+        </div>
+        <p style="color:#94a3b8; font-size:0.85rem;">Click the Arc Reactor to issue a Voice Command or type below</p>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <h3>OPERATOR IDENTITY</h3>
+            <p>VIVEK KUMAR (AI Architect)</p>
+        </div>
+        <div class="panel">
+            <h3>ACTIVE DEPLOYMENTS</h3>
+            <p style="color:#10b981;">6 Live AI & Web Systems</p>
+        </div>
+        <div class="panel">
+            <h3>MISSION STATUS</h3>
+            <p style="color:#f59e0b;">Pune Deployment Ready</p>
+        </div>
+    </div>
+
+    <div class="terminal">
+        <div class="log" id="terminalLog">
+            <div>> [BOOT] VIVEK.AI Neural Kernel initialized...</div>
+            <div>> [AUTH] Welcome back, Vivek. All subsystems operational.</div>
+        </div>
+        <div class="cmd-row">
+            <input type="text" id="cmdInput" placeholder="Enter command (e.g., status, portfolio, time, clear)..." onkeypress="if(event.key==='Enter') runCommand()">
+            <button onclick="runCommand()">EXECUTE</button>
+        </div>
+        <div class="chips">
+            <span class="chip" onclick="quickCmd('status')">status</span>
+            <span class="chip" onclick="quickCmd('portfolio')">open portfolio</span>
+            <span class="chip" onclick="quickCmd('projects')">list projects</span>
+            <span class="chip" onclick="quickCmd('motivate')">motivate me</span>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById("neuralBg");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    let particles = Array.from({ length: 55 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        vx: (Math.random() - 0.5) * 1.2,
+        vy: (Math.random() - 0.5) * 1.2
+    }));
+
+    function animateBg() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#38bdf8";
+        particles.forEach((p, i) => {
+            p.x += p.vx; p.y += p.vy;
+            if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+            if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+            ctx.beginPath(); ctx.arc(p.x, p.y, 2, 0, Math.PI * 2); ctx.fill();
+            for (let j = i + 1; j < particles.length; j++) {
+                let d = Math.hypot(p.x - particles[j].x, p.y - particles[j].y);
+                if (d < 120) {
+                    ctx.strokeStyle = `rgba(56, 189, 248, ${1 - d / 120})`;
+                    ctx.lineWidth = 0.6;
+                    ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(particles[j].x, particles[j].y); ctx.stroke();
+                }
+            }
+        });
+        requestAnimationFrame(animateBg);
+    }
+    animateBg();
+
+    setInterval(() => {
+        document.getElementById("liveClock").innerText = "ONLINE | " + new Date().toLocaleTimeString("en-IN");
+    }, 1000);
+
+    function speak(text) {
+        if ("speechSynthesis" in window) {
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.rate = 1.02;
+            window.speechSynthesis.speak(msg);
+        }
+    }
+
+    function addLog(msg, color = "#cbd5e1") {
+        const log = document.getElementById("terminalLog");
+        log.innerHTML += `<div style="color:${color}">> ${msg}</div>`;
+        log.scrollTop = log.scrollHeight;
+    }
+
+    function processInput(raw) {
+        const cmd = raw.toLowerCase().trim();
+        addLog(`USER: ${raw}`, "#38bdf8");
+        let reply = "";
+
+        if (cmd.includes("status")) {
+            reply = "All systems green, Vivek. Portfolio, Command Center, and Agentic AI modules are 100 percent active.";
+        } else if (cmd.includes("portfolio")) {
+            reply = "Opening your master portfolio now, Vivek.";
+            window.open("https://tinyurl.com", "_blank");
+        } else if (cmd.includes("project")) {
+            reply = "You have 6 live deployments including Apex Fitness, Smart Voice AI, School Portal, Highway 3D, Trading Risk Tool, and Command Center.";
+        } else if (cmd.includes("motivate")) {
+            reply = "Mehnat ki syahi se apni taqdeer likhte raho Vivek. Your discipline and skills will take you to the top.";
+        } else if (cmd.includes("time")) {
+            reply = "Current system time is " + new Date().toLocaleTimeString("en-IN");
+        } else if (cmd === "clear") {
+            document.getElementById("terminalLog").innerHTML = "";
+            return;
+        } else {
+            reply = "Command recognized, Vivek. Ready for next instruction.";
+        }
+
+        addLog(`JARVIS: ${reply}`, "#10b981");
+        speak(reply);
+    }
+
+    function runCommand() {
+        const inp = document.getElementById("cmdInput");
+        if (inp.value.trim()) {
+            processInput(inp.value);
+            inp.value = "";
+        }
+    }
+
+    function quickCmd(c) { processInput(c); }
+
+    function startVoice() {
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRec) {
+            addLog("Voice API not supported on this browser. Use terminal below.", "#f59e0b");
+            return;
+        }
+        const rec = new SpeechRec();
+        document.getElementById("coreText").innerText = "LISTENING...";
+        rec.onresult = (e) => {
+            document.getElementById("coreText").innerText = "TAP TO SPEAK";
+            processInput(e.results[0][0].transcript);
+        };
+        rec.onerror = () => { document.getElementById("coreText").innerText = "TAP TO SPEAK"; };
+        rec.start();
+    }
+</script>
+</body>
+</html>
